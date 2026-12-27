@@ -104,6 +104,12 @@
   .growth-report td{border-bottom:1px solid var(--sand-2);padding:8px;color:var(--ink-soft);}
   .growth-report td.num{font-family:'IBM Plex Mono';color:var(--ink);direction:ltr;text-align:right;}
   .growth-report .recommendations{display:grid;gap:8px;margin-top:8px;}
+
+  .forecast-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0;}
+  .forecast-chart-card{background:var(--sand);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:300px;}
+  .forecast-chart-card h4{margin:0 0 8px;font-family:'Tajawal';font-size:13px;color:var(--ink);}
+  .forecast-chart-canvas{height:250px;position:relative;}
+  @media(max-width:760px){.forecast-charts{grid-template-columns:1fr;}}
   .growth-report .recommendation{background:var(--sand);border-radius:8px;padding:10px 12px;color:var(--ink-soft);font-size:12.5px;line-height:1.8;}
   @media(max-width:640px){.growth-report{padding:16px 12px;overflow-x:auto}.growth-report table{min-width:650px}}
   .gov-list{display:flex;flex-direction:column;gap:10px;}
@@ -2769,6 +2775,7 @@ function renderCards(containerId, items){
 // GROWTH ANALYSIS REPORT + WORD EXPORT
 // =====================
 let lastGrowthReportHtml = '';
+let lastGrowthAnalysis = null;
 function growthReportEsc(value){
   return String(value ?? '').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 }
@@ -2784,6 +2791,22 @@ function growthAggregate(rows,key,isRate){
   const vals=rows.map(r=>parseFloat(r[key])).filter(v=>Number.isFinite(v));
   if(!vals.length) return null;
   return isRate ? vals.reduce((a,b)=>a+b,0)/vals.length : vals.reduce((a,b)=>a+b,0);
+}
+function renderGrowthForecastCharts(results, current, nextMonth){
+  if(typeof Chart==='undefined') return;
+  const positive=results.filter(x=>x.delta>0&&x.now>0).sort((a,b)=>b.delta-a.delta).slice(0,8);
+  const labels=positive.map(x=>String(x.label).length>28?String(x.label).slice(0,28)+'…':x.label);
+  const currentVals=positive.map(x=>x.now), forecastVals=positive.map(x=>x.forecast);
+  const c1=document.getElementById('growthForecastChart'), c2=document.getElementById('growthDeltaChart');
+  if(!c1||!c2||!positive.length) return;
+  if(charts.growthForecast) charts.growthForecast.destroy();
+  if(charts.growthDelta) charts.growthDelta.destroy();
+  charts.growthForecast=new Chart(c1.getContext('2d'),{type:'bar',data:{labels,datasets:[
+    {label:`القيمة الحالية (${current.month})`,data:currentVals,backgroundColor:'rgba(37,99,235,.72)',borderRadius:6},
+    {label:`التوقع (${nextMonth})`,data:forecastVals,backgroundColor:'rgba(13,139,168,.82)',borderRadius:6}
+  ]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',rtl:true,labels:{font:{family:'Cairo',size:10}}},tooltip:{rtl:true,callbacks:{label:ctx=>` ${ctx.dataset.label}: ${growthNum(ctx.raw,positive[ctx.dataIndex]?.rate?1:0)}${positive[ctx.dataIndex]?.rate?'%':''}`}}},scales:{x:{beginAtZero:true,ticks:{font:{family:'IBM Plex Mono',size:9}}},y:{ticks:{font:{family:'Cairo',size:10}}}}}});
+  const deltaSorted=[...positive].sort((a,b)=>b.delta-a.delta);
+  charts.growthDelta=new Chart(c2.getContext('2d'),{type:'bar',data:{labels:deltaSorted.map(x=>String(x.label).length>28?String(x.label).slice(0,28)+'…':x.label),datasets:[{label:'الزيادة المتوقعة',data:deltaSorted.map(x=>x.delta),backgroundColor:deltaSorted.map((_,i)=>i===0?'#0B5A7A':'#5bb8c7'),borderRadius:7,barThickness:22}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false},tooltip:{rtl:true,callbacks:{label:ctx=>` +${growthNum(ctx.raw,deltaSorted[ctx.dataIndex]?.rate?1:0)}${deltaSorted[ctx.dataIndex]?.rate?' نقطة مئوية':' وحدة'}`}}},scales:{x:{beginAtZero:true,ticks:{font:{family:'IBM Plex Mono',size:9}}},y:{ticks:{font:{family:'Cairo',size:10}}}}}});
 }
 function runGrowthAnalysis(){
   const report=document.getElementById('growthReport');
@@ -2820,19 +2843,23 @@ function runGrowthAnalysis(){
   const relative=[...positive].sort((a,b)=>b.pct-a.pct);
   const top=absolute[0], topRelative=relative[0];
   const nextMonth=MONTHS_LIST[(MONTHS_LIST.indexOf(current.month)+1)%MONTHS_LIST.length];
+  lastGrowthAnalysis={results,current,nextMonth};
   const scopeText=activeGov==='all'?'كل المحافظات':growthReportEsc(activeGov);
   const fmtResult=x=>x?`<tr><td>${growthReportEsc(x.label)}</td><td class="num">${growthNum(x.now,x.rate?1:0)}${x.rate?'%':''}</td><td class="num">${growthNum(x.old,x.rate?1:0)}${x.rate?'%':''}</td><td class="num">${growthNum(x.forecast,x.rate?1:0)}${x.rate?'%':''}</td><td class="num" style="color:#0B5A7A;font-weight:700">+${growthNum(x.delta,x.rate?1:0)}${x.rate?'%':''}</td></tr>`:'';
   const rowsHtml=absolute.slice(0,10).map(fmtResult).join('');
   const recommendations=top?[`إعطاء أولوية تشغيلية للمؤشر «${growthReportEsc(top.label)}» في ${scopeText}، والاستعداد لزيادة متوقعة قدرها ${growthNum(top.delta,top.rate?1:0)}${top.rate?' نقطة مئوية':' وحدة'} في ${nextMonth}.`,`مراجعة بيانات المحافظات التي تقود الزيادة والتأكد من أن القيم تمثل مستفيدين أو معاملات فعلية خلال الشهر وليست أرقامًا تراكمية أو تسجيلات متأخرة.`,`مطابقة الزيادة المتوقعة مع الطاقة الاستيعابية والكوادر والمواد المتاحة، ووضع خطة توزيع مسبقة قبل بداية ${nextMonth}.`,`إعادة تشغيل التحليل بعد إدخال بيانات ${nextMonth} للتحقق من دقة التوقع وعدم استمرار أثر الارتفاع الاستثنائي لشهر واحد.`]:['لا توجد مؤشرات موجبة كافية لبناء توصيات تشغيلية.'];
-  const html=`<h2>📈 تقرير تحليل النمو المتوقع</h2><div class="report-meta">نطاق التحليل: <strong>${scopeText}</strong> · الشهر الحالي: <strong>${growthReportEsc(current.month)} ${growthReportEsc(current.year)}</strong> · الشهر السابق: <strong>${previous?growthReportEsc(previous.month)+' '+growthReportEsc(previous.year):'غير متاح'}</strong> · الشهر المتوقع: <strong>${nextMonth}</strong><br>المنهجية: التوقع = قيمة الشهر الحالي + الفرق بين الشهر الحالي والشهر السابق. المؤشرات النسبية تُحسب كمتوسط، والمؤشرات العددية كمجموع.</div>${top?`<div class="report-highlight"><strong>أكبر نمو متوقع بالقيمة المطلقة:</strong> ${growthReportEsc(top.label)} — من ${growthNum(top.now,top.rate?1:0)}${top.rate?'%':''} إلى ${growthNum(top.forecast,top.rate?1:0)}${top.rate?'%':''}، بزيادة متوقعة <strong>${growthNum(top.delta,top.rate?1:0)}${top.rate?' نقطة مئوية':' وحدة'}</strong>.</div>`:'<div class="report-highlight">لا توجد مؤشرات ذات نمو موجب واضح ضمن البيانات الحالية.</div>'}${topRelative&&topRelative.key!==top?.key?`<div class="report-highlight"><strong>أعلى نمو نسبي:</strong> ${growthReportEsc(topRelative.label)} — ${growthNum(topRelative.pct,1)}% تقريبًا.</div>`:''}<h3>أعلى المؤشرات نموًا</h3><table><thead><tr><th>المؤشر</th><th>الحالي</th><th>السابق</th><th>التوقع</th><th>الزيادة المتوقعة</th></tr></thead><tbody>${rowsHtml||'<tr><td colspan="5">لا توجد بيانات رقمية قابلة للمقارنة.</td></tr>'}</tbody></table><h3>التوصيات التنفيذية</h3><div class="recommendations">${recommendations.map((r,i)=>`<div class="recommendation"><strong>${i+1}.</strong> ${r}</div>`).join('')}</div><div style="display:flex;justify-content:flex-start;gap:8px;margin-top:18px;"><button class="btn-word" type="button" onclick="exportGrowthReportWord()">📄 تصدير التقرير إلى Word</button></div>`;
+  const html=`<h2>📈 تقرير تحليل النمو المتوقع</h2><div class="report-meta">نطاق التحليل: <strong>${scopeText}</strong> · الشهر الحالي: <strong>${growthReportEsc(current.month)} ${growthReportEsc(current.year)}</strong> · الشهر السابق: <strong>${previous?growthReportEsc(previous.month)+' '+growthReportEsc(previous.year):'غير متاح'}</strong> · الشهر المتوقع: <strong>${nextMonth}</strong><br>المنهجية: التوقع = قيمة الشهر الحالي + الفرق بين الشهر الحالي والشهر السابق. المؤشرات النسبية تُحسب كمتوسط، والمؤشرات العددية كمجموع.</div>${top?`<div class="report-highlight"><strong>أكبر نمو متوقع بالقيمة المطلقة:</strong> ${growthReportEsc(top.label)} — من ${growthNum(top.now,top.rate?1:0)}${top.rate?'%':''} إلى ${growthNum(top.forecast,top.rate?1:0)}${top.rate?'%':''}، بزيادة متوقعة <strong>${growthNum(top.delta,top.rate?1:0)}${top.rate?' نقطة مئوية':' وحدة'}</strong>.</div>`:'<div class="report-highlight">لا توجد مؤشرات ذات نمو موجب واضح ضمن البيانات الحالية.</div>'}${topRelative&&topRelative.key!==top?.key?`<div class="report-highlight"><strong>أعلى نمو نسبي:</strong> ${growthReportEsc(topRelative.label)} — ${growthNum(topRelative.pct,1)}% تقريبًا.</div>`:''}<h3>أعلى المؤشرات نموًا</h3><table><thead><tr><th>المؤشر</th><th>الحالي</th><th>السابق</th><th>التوقع</th><th>الزيادة المتوقعة</th></tr></thead><tbody>${rowsHtml||'<tr><td colspan="5">لا توجد بيانات رقمية قابلة للمقارنة.</td></tr>'}</tbody></table><h3>الرؤى المستقبلية بصريًا</h3><div class="forecast-charts"><div class="forecast-chart-card"><h4>مقارنة الوضع الحالي بالتوقع</h4><div class="forecast-chart-canvas"><canvas id="growthForecastChart"></canvas></div></div><div class="forecast-chart-card"><h4>أكبر الزيادات المتوقعة</h4><div class="forecast-chart-canvas"><canvas id="growthDeltaChart"></canvas></div></div></div><h3>التوصيات التنفيذية</h3><div class="recommendations">${recommendations.map((r,i)=>`<div class="recommendation"><strong>${i+1}.</strong> ${r}</div>`).join('')}</div><div style="display:flex;justify-content:flex-start;gap:8px;margin-top:18px;"><button class="btn-word" type="button" onclick="exportGrowthReportWord()">📄 تصدير التقرير إلى Word</button></div>`;
   report.innerHTML=html; report.classList.add('open'); lastGrowthReportHtml=html;
+  setTimeout(()=>renderGrowthForecastCharts(results,current,nextMonth),40);
   report.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function exportGrowthReportWord(){
   if(!lastGrowthReportHtml){runGrowthAnalysis(); if(!lastGrowthReportHtml)return;}
   const title='تقرير تحليل النمو المتوقع للمؤشرات';
   const doc=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${title}</title><style>body{font-family:Arial,Tahoma,sans-serif;direction:rtl;color:#17313b;line-height:1.8;margin:36px}h1{color:#0B5A7A;border-bottom:3px solid #0D8BA8;padding-bottom:10px}h2,h3{color:#0B5A7A}table{width:100%;border-collapse:collapse;margin:14px 0}th{background:#0B5A7A;color:white;padding:8px;text-align:right}td{border:1px solid #c8dce3;padding:8px}td.num{direction:ltr;text-align:right;font-family:monospace}.report-highlight{background:#e8f5f0;border-right:4px solid #0B5A7A;padding:12px;margin:12px 0}.recommendation{background:#f3f8fa;padding:9px;margin:7px 0;border-radius:5px}.export-note{color:#64748b;font-size:11px;margin-top:24px}</style></head><body><h1>${title}</h1>${lastGrowthReportHtml.replace(/<div style="display:flex;justify-content:flex-start;gap:8px;margin-top:18px;">[\s\S]*?<\/div>\s*$/,'')}<div class="export-note">تم إنشاء التقرير آليًا من لوحة المؤشرات التشغيلية.</div></body></html>`;
-  const blob=new Blob(['\ufeff',doc],{type:'application/msword;charset=utf-8'});
+  const chartImages=[...document.querySelectorAll('#growthReport canvas')].map(canvas=>`<p><img src="${canvas.toDataURL('image/png')}" style="width:100%;max-width:720px;height:auto;"></p>`).join('');
+  const docWithCharts=doc.replace('<div class="export-note">',chartImages+'<div class="export-note">');
+  const blob=new Blob(['\ufeff',docWithCharts],{type:'application/msword;charset=utf-8'});
   const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url; a.download=`تقرير_النمو_المتوقع_${new Date().toISOString().slice(0,10)}.doc`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
