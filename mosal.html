@@ -8532,7 +8532,20 @@ if (typeof Chart !== 'undefined') {
   }
 
   function destroyChart(id){
-    if(window.charts&&charts[id]){charts[id].destroy();delete charts[id];}
+    const canvas=document.getElementById(id);
+    // تنظيف النسخة المحفوظة في الحالة الداخلية.
+    if(window.charts&&charts[id]){
+      try{ charts[id].destroy(); }catch(e){}
+      delete charts[id];
+    }
+    // Chart.js قد يحتفظ بنسخة مسجلة حتى لو لم تكن موجودة في charts[id].
+    // لذلك نتحقق مباشرة من الـ Canvas قبل إنشاء رسم جديد.
+    if(canvas && typeof Chart.getChart==='function'){
+      const registered=Chart.getChart(canvas);
+      if(registered){
+        try{ registered.destroy(); }catch(e){}
+      }
+    }
   }
 
   // Override the main category chart using semantic aggregation.
