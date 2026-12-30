@@ -8950,5 +8950,384 @@ if (typeof Chart !== 'undefined') {
   });
 })();
 </script>
+
+<style id="year-baseline-enhancements">
+  .year-baseline-panel {
+    margin: 14px 0 18px;
+    padding: 15px;
+    border: 1px solid var(--line, #d9e4e7);
+    border-radius: 15px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--paper, #fff) 96%, #0b5a7a 4%), var(--paper, #fff));
+  }
+  .year-baseline-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .year-baseline-title {
+    color: var(--ink, #17313b);
+    font: 800 15px/1.5 Tajawal, Cairo, sans-serif;
+  }
+  .year-baseline-subtitle {
+    color: var(--ink-soft, #557887);
+    font: 600 11px/1.7 Cairo, sans-serif;
+  }
+  .baseline-year-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: var(--sand, #f3f7f8);
+    color: var(--ink-soft, #557887);
+    font: 700 11px Cairo, sans-serif;
+  }
+  .year-baseline-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+  }
+  .year-baseline-card {
+    min-width: 0;
+    padding: 11px 12px;
+    border: 1px solid var(--line, #d9e4e7);
+    border-radius: 12px;
+    background: var(--paper, #fff);
+  }
+  .year-baseline-card .label {
+    color: var(--ink-soft, #557887);
+    font: 700 11px/1.5 Cairo, sans-serif;
+  }
+  .year-baseline-values {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-top: 5px;
+    direction: ltr;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .year-baseline-values strong { color: var(--ink, #17313b); font-size: 17px; }
+  .year-baseline-values span { color: #78909c; font-size: 11px; }
+  .year-baseline-delta {
+    margin-top: 5px;
+    font: 800 11px/1.5 Cairo, sans-serif;
+  }
+  .year-baseline-delta.up { color: #0f766e; }
+  .year-baseline-delta.down { color: #b42318; }
+  .year-baseline-delta.stable { color: #64748b; }
+  .year-baseline-delta.missing { color: #b7791f; }
+  .year-filter-field { min-width: 145px; }
+  @media (max-width: 680px) {
+    .year-baseline-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .year-baseline-values { display: block; }
+  }
+</style>
+<script id="year-baseline-enhancements-script">
+(function () {
+  'use strict';
+
+  // السنة المختارة؛ all تعني عدم تفعيل مقارنة سنوية.
+  let selectedYear = 'all';
+  let yearFilterInitialized = false;
+
+  function normalizeDashboardYear(value) {
+    const year = Number(String(value ?? '').trim());
+    return Number.isFinite(year) ? year : null;
+  }
+
+  function dashboardYears() {
+    const rows = Array.isArray(window.ALL_DATA) ? window.ALL_DATA : [];
+    return [...new Set(rows.map(row => normalizeDashboardYear(row.year)).filter(Boolean))]
+      .sort((a, b) => a - b);
+  }
+
+  function getPreviousDashboardYear(year) {
+    const current = normalizeDashboardYear(year);
+    if (!current) return null;
+    const years = dashboardYears().filter(value => value < current).sort((a, b) => b - a);
+    return years[0] || current - 1;
+  }
+
+  function activeDashboardMonths() {
+    if (typeof selectedMonths !== 'undefined' && selectedMonths.size) {
+      return new Set([...selectedMonths].map(normalizeMonth).filter(Boolean));
+    }
+    const current = normalizeDashboardYear(selectedYear);
+    const rows = Array.isArray(window.ALL_DATA) ? window.ALL_DATA : [];
+    return new Set(rows
+      .filter(row => selectedYear === 'all' || normalizeDashboardYear(row.year) === current)
+      .map(row => normalizeMonth(row.month))
+      .filter(Boolean));
+  }
+
+  function rowsForDashboardYear(year) {
+    const target = normalizeDashboardYear(year);
+    const months = activeDashboardMonths();
+    const gov = typeof activeGov !== 'undefined' ? activeGov : 'all';
+    const rows = Array.isArray(window.ALL_DATA) ? window.ALL_DATA : [];
+
+    return rows.filter(row => {
+      const sameYear = normalizeDashboardYear(row.year) === target;
+      const sameGov = gov === 'all' || row.gov === gov;
+      const sameMonth = !months.size || months.has(normalizeMonth(row.month));
+      return sameYear && sameGov && sameMonth;
+    });
+  }
+
+  function compareDashboardIndicator(field) {
+    const currentYear = normalizeDashboardYear(selectedYear);
+    const baselineYear = getPreviousDashboardYear(currentYear);
+    if (!currentYear) return { field, status: 'disabled' };
+
+    const currentRows = rowsForDashboardYear(currentYear);
+    const baselineRows = baselineYear ? rowsForDashboardYear(baselineYear) : [];
+    const current = typeof aggregateIndicator === 'function'
+      ? aggregateIndicator(field, currentRows)
+      : null;
+    const baseline = typeof aggregateIndicator === 'function'
+      ? aggregateIndicator(field, baselineRows)
+      : null;
+
+    if (current === null || current === undefined) {
+      return { field, currentYear, baselineYear, current, baseline, delta: null, status: 'missing-current' };
+    }
+    if (baseline === null || baseline === undefined) {
+      return { field, currentYear, baselineYear, current, baseline, delta: null, status: 'missing-baseline' };
+    }
+
+    const delta = Number(current) - Number(baseline);
+    const meta = typeof getIndicatorMeta === 'function'
+      ? getIndicatorMeta(field)
+      : { type: 'flow', unit: 'وحدة', label: field };
+    const percentageChange = Number(baseline) !== 0
+      ? (delta / Number(baseline)) * 100
+      : null;
+
+    return {
+      field,
+      type: meta.type,
+      unit: meta.unit,
+      label: meta.label || field,
+      currentYear,
+      baselineYear,
+      current,
+      baseline,
+      delta,
+      percentageChange,
+      status: delta > 0 ? 'up' : delta < 0 ? 'down' : 'stable'
+    };
+  }
+
+  window.compareDashboardIndicator = compareDashboardIndicator;
+  window.getPreviousDashboardYear = getPreviousDashboardYear;
+
+  function escapeYearHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[char]));
+  }
+
+  function formatYearValue(value, field) {
+    if (value === null || value === undefined || !Number.isFinite(Number(value))) return '—';
+    const meta = typeof getIndicatorMeta === 'function'
+      ? getIndicatorMeta(field)
+      : { type: 'flow' };
+    const digits = meta.type === 'rate' ? 1 : 0;
+    return Number(value).toLocaleString('ar-SY', {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits
+    }) + (meta.unit === '%' ? '%' : '');
+  }
+
+  function renderYearFilter() {
+    const fields = document.querySelector('.filter-fields');
+    if (!fields) return;
+
+    let wrapper = document.getElementById('yearFilterWrapper');
+    if (!wrapper) {
+      wrapper = document.createElement('label');
+      wrapper.id = 'yearFilterWrapper';
+      wrapper.className = 'filter-field year-filter-field';
+      wrapper.innerHTML = '<span>📆 السنة</span><select id="yearFilter" aria-label="اختيار السنة"></select>';
+      fields.insertBefore(wrapper, fields.children[1] || null);
+    }
+
+    const select = document.getElementById('yearFilter');
+    if (!select) return;
+
+    const years = dashboardYears();
+    const previousValue = String(selectedYear);
+    select.innerHTML = '<option value="all">كل السنوات</option>' + years.map(year =>
+      `<option value="${year}">${year}</option>`
+    ).join('');
+    select.value = years.includes(Number(previousValue)) ? previousValue : 'all';
+    if (!years.includes(Number(previousValue))) selectedYear = 'all';
+
+    if (!yearFilterInitialized) {
+      select.addEventListener('change', () => {
+        selectedYear = select.value === 'all' ? 'all' : normalizeDashboardYear(select.value);
+        if (typeof updateActiveFilters === 'function') updateActiveFilters();
+        updateBaselineBadge();
+        if (typeof invalidateDashboardCache === 'function') invalidateDashboardCache('تغيرت السنة');
+        if (typeof scheduleDashboardRender === 'function') scheduleDashboardRender('تطبيق السنة');
+        else if (typeof renderAll === 'function') renderAll();
+      });
+      yearFilterInitialized = true;
+    }
+    updateBaselineBadge();
+  }
+
+  function updateBaselineBadge() {
+    let badge = document.getElementById('baselineBadge');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.id = 'baselineBadge';
+      badge.className = 'baseline-year-pill';
+      const active = document.getElementById('activeFilters');
+      if (active) active.appendChild(badge);
+    }
+    if (!badge) return;
+
+    if (selectedYear === 'all') {
+      badge.textContent = 'خط الأساس: غير محدد';
+      return;
+    }
+    const baseline = getPreviousDashboardYear(selectedYear);
+    badge.textContent = baseline
+      ? `السنة الحالية: ${selectedYear} · خط الأساس: ${baseline}`
+      : `السنة الحالية: ${selectedYear} · لا توجد سنة سابقة`;
+  }
+  window.updateBaselineBadge = updateBaselineBadge;
+
+  const originalFilteredWithYear = window.filtered;
+  if (typeof originalFilteredWithYear === 'function') {
+    window.filtered = function filteredByYear() {
+      const rows = originalFilteredWithYear();
+      if (selectedYear === 'all') return rows;
+      const year = normalizeDashboardYear(selectedYear);
+      return rows.filter(row => normalizeDashboardYear(row.year) === year);
+    };
+  }
+
+  const originalCurrentFilterKey = window.currentFilterKey;
+  // تحديث مفتاح Cache الخاص بالنسخة المحسنة بإضافة السنة المختارة.
+  if (typeof originalCurrentFilterKey === 'function') {
+    window.currentFilterKey = function currentFilterKeyWithYear() {
+      return `${originalCurrentFilterKey()}|year:${selectedYear}`;
+    };
+  }
+
+  const originalUpdateActiveFilters = window.updateActiveFilters;
+  window.updateActiveFilters = function updateActiveFiltersWithYear() {
+    if (typeof originalUpdateActiveFilters === 'function') originalUpdateActiveFilters();
+    const container = document.getElementById('activeFilters');
+    if (!container) return;
+    const old = container.querySelector('.year-active-filter');
+    if (old) old.remove();
+    const tag = document.createElement('span');
+    tag.className = 'filter-tag year-active-filter';
+    tag.textContent = selectedYear === 'all' ? 'كل السنوات' : `السنة ${selectedYear}`;
+    container.appendChild(tag);
+    updateBaselineBadge();
+  };
+
+  const originalResetFilters = window.resetFilters;
+  window.resetFilters = function resetFiltersWithYear() {
+    selectedYear = 'all';
+    if (typeof originalResetFilters === 'function') originalResetFilters();
+    const select = document.getElementById('yearFilter');
+    if (select) select.value = 'all';
+    updateBaselineBadge();
+  };
+
+  function renderYearBaselineSummary() {
+    let panel = document.getElementById('yearBaselineSummary');
+    const kpiGrid = document.getElementById('kpiGrid');
+    if (!kpiGrid) return;
+    if (!panel) {
+      panel = document.createElement('section');
+      panel.id = 'yearBaselineSummary';
+      panel.className = 'year-baseline-panel';
+      kpiGrid.insertAdjacentElement('afterend', panel);
+    }
+
+    if (selectedYear === 'all') {
+      panel.style.display = 'none';
+      return;
+    }
+
+    const baselineYear = getPreviousDashboardYear(selectedYear);
+    const fields = [
+      'population', 'employed', 'unemployment_rate',
+      'disabled_cards', 'food_baskets', 'returnees'
+    ];
+
+    panel.style.display = '';
+    panel.innerHTML = `
+      <div class="year-baseline-head">
+        <div>
+          <div class="year-baseline-title">مقارنة السنة الحالية بخط الأساس</div>
+          <div class="year-baseline-subtitle">الفترة والمحافظة نفسهما مطبّقان على السنتين، مع احترام نوع المؤشر وطريقة تجميعه.</div>
+        </div>
+        <span class="baseline-year-pill">${escapeYearHtml(selectedYear)} مقابل ${baselineYear || '—'}</span>
+      </div>
+      <div class="year-baseline-grid">
+        ${fields.map(field => {
+          const result = compareDashboardIndicator(field);
+          const meta = typeof getIndicatorMeta === 'function' ? getIndicatorMeta(field) : { label: field, type: 'flow', unit: '' };
+          const label = meta.label || field;
+          const current = formatYearValue(result.current, field);
+          const baseline = formatYearValue(result.baseline, field);
+          let deltaText = 'لا توجد بيانات خط أساس';
+          let status = 'missing';
+          if (result.delta !== null && result.delta !== undefined) {
+            const digits = meta.type === 'rate' ? 1 : 0;
+            const delta = Number(result.delta).toLocaleString('ar-SY', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+            const prefix = result.delta > 0 ? '+' : '';
+            deltaText = meta.type === 'rate'
+              ? `${prefix}${delta} نقطة مئوية`
+              : `${prefix}${delta} ${meta.unit || ''}`;
+            status = result.status;
+          }
+          return `<article class="year-baseline-card">
+            <div class="label">${escapeYearHtml(label)}</div>
+            <div class="year-baseline-values"><strong>${current}</strong><span>مقابل ${baseline}</span></div>
+            <div class="year-baseline-delta ${status}">${escapeYearHtml(deltaText)}</div>
+          </article>`;
+        }).join('')}
+      </div>`;
+  }
+  window.renderYearBaselineSummary = renderYearBaselineSummary;
+
+  const previousRenderAllWithYear = window.renderAll;
+  window.renderAll = function renderAllWithYearBaseline() {
+    if (typeof previousRenderAllWithYear === 'function') previousRenderAllWithYear();
+    renderYearFilter();
+    if (typeof window.updateActiveFilters === 'function') window.updateActiveFilters();
+    renderYearBaselineSummary();
+  };
+
+  // إعادة بناء قائمة السنوات بعد التحميل غير المتزامن من Google Sheets.
+  let attempts = 0;
+  const waitForYears = setInterval(() => {
+    attempts += 1;
+    renderYearFilter();
+    if (dashboardYears().length || attempts >= 30) clearInterval(waitForYears);
+  }, 300);
+
+  // تعديل مفتاح Cache الخاص بطبقة الأداء الموجودة في النسخة السابقة.
+  if (typeof window.invalidateDashboardCache === 'function') {
+    window.invalidateDashboardCache('تم تفعيل مقارنة السنوات');
+  }
+
+  requestAnimationFrame(() => {
+    renderYearFilter();
+    if (typeof window.renderAll === 'function') window.renderAll();
+  });
+})();
+</script>
+
 </body>
 </html>
