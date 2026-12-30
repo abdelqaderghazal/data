@@ -8343,28 +8343,6 @@ if (typeof Chart !== 'undefined') {
 (function(){
   if(typeof Chart === 'undefined') return;
 
-  // حماية عامة لكل الصفحة: أي new Chart على Canvas مستخدم
-  // سيدمر الرسم المسجل سابقاً قبل إعادة الإنشاء.
-  // هذا يعالج الرسوم القديمة والجديدة معاً.
-  if(!Chart.__safeCanvasProxy){
-    const NativeChart = Chart;
-    const SafeChart = new Proxy(NativeChart, {
-      construct(target, args, newTarget){
-        const context = args && args[0];
-        const canvas = context && context.canvas ? context.canvas : null;
-        if(canvas && typeof target.getChart === 'function'){
-          const previous = target.getChart(canvas);
-          if(previous){
-            try{ previous.destroy(); }catch(e){ console.warn('Chart cleanup warning:', e); }
-          }
-        }
-        return Reflect.construct(target, args, newTarget);
-      }
-    });
-    SafeChart.__safeCanvasProxy = true;
-    window.Chart = SafeChart;
-  }
-
   const typedChartPalette = {
     flow:  { line:'#38bdf8', fill:'rgba(56,189,248,.66)', dark:'#0284c7' },
     stock: { line:'#a78bfa', fill:'rgba(167,139,250,.18)', dark:'#7c3aed' },
@@ -8554,20 +8532,7 @@ if (typeof Chart !== 'undefined') {
   }
 
   function destroyChart(id){
-    const canvas=document.getElementById(id);
-    // تنظيف النسخة المحفوظة في الحالة الداخلية.
-    if(window.charts&&charts[id]){
-      try{ charts[id].destroy(); }catch(e){}
-      delete charts[id];
-    }
-    // Chart.js قد يحتفظ بنسخة مسجلة حتى لو لم تكن موجودة في charts[id].
-    // لذلك نتحقق مباشرة من الـ Canvas قبل إنشاء رسم جديد.
-    if(canvas && typeof Chart.getChart==='function'){
-      const registered=Chart.getChart(canvas);
-      if(registered){
-        try{ registered.destroy(); }catch(e){}
-      }
-    }
+    if(window.charts&&charts[id]){charts[id].destroy();delete charts[id];}
   }
 
   // Override the main category chart using semantic aggregation.
