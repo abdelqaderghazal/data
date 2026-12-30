@@ -8343,6 +8343,28 @@ if (typeof Chart !== 'undefined') {
 (function(){
   if(typeof Chart === 'undefined') return;
 
+  // حماية عامة لكل الصفحة: أي new Chart على Canvas مستخدم
+  // سيدمر الرسم المسجل سابقاً قبل إعادة الإنشاء.
+  // هذا يعالج الرسوم القديمة والجديدة معاً.
+  if(!Chart.__safeCanvasProxy){
+    const NativeChart = Chart;
+    const SafeChart = new Proxy(NativeChart, {
+      construct(target, args, newTarget){
+        const context = args && args[0];
+        const canvas = context && context.canvas ? context.canvas : null;
+        if(canvas && typeof target.getChart === 'function'){
+          const previous = target.getChart(canvas);
+          if(previous){
+            try{ previous.destroy(); }catch(e){ console.warn('Chart cleanup warning:', e); }
+          }
+        }
+        return Reflect.construct(target, args, newTarget);
+      }
+    });
+    SafeChart.__safeCanvasProxy = true;
+    window.Chart = SafeChart;
+  }
+
   const typedChartPalette = {
     flow:  { line:'#38bdf8', fill:'rgba(56,189,248,.66)', dark:'#0284c7' },
     stock: { line:'#a78bfa', fill:'rgba(167,139,250,.18)', dark:'#7c3aed' },
