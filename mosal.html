@@ -7809,5 +7809,76 @@ if (typeof Chart !== 'undefined') {
   refresh(); setTimeout(refresh,2000); setTimeout(refresh,6000);
 })();
 </script>
+<style>
+.sv{margin:8px 0 14px;color:var(--ink,#0B5A7A);font-family:Cairo,sans-serif}
+.sv-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.sv button{font:600 12px Cairo,sans-serif;border:1px solid #0B5A7A;background:transparent;color:inherit;border-radius:20px;padding:4px 12px;cursor:pointer}
+.sv button[aria-pressed="true"]{background:#0B5A7A;color:#fff}
+.sv-row{display:grid;grid-template-columns:90px 1fr 80px;gap:8px;align-items:center;margin:4px 0;font-size:13px}
+.sv-track{background:rgba(100,116,139,.15);border-radius:4px;height:16px}
+.sv-fill{height:100%;background:#2563EB;border-radius:4px}
+.sv-scroll{overflow-x:auto}
+.sv table{border-collapse:collapse;width:100%;font-size:12px}
+.sv th,.sv td{border:1px solid rgba(100,116,139,.25);padding:5px 8px;text-align:center}
+</style>
+<script>
+(function(){
+  const state={};
+  const oldBar=window.barChart, oldCamps=window.renderCampsIndicatorsChart;
+  const CAMPS=[['camps_count','عدد المخيمات'],['camp_families','الأسر المقيمة'],['returnees','عدد العائدين'],['return_convoys','قوافل العودة'],['current_persons','عدد الأفراد الحالي'],['returned_by_convoys','العائدة بالقوافل'],['evacuated_camps','المخيمات المفرغة']];
+  const el=(tag,cls,text)=>{const e=document.createElement(tag); if(cls)e.className=cls; if(text!==undefined)e.textContent=text; return e;};
+  const num=v=>v===null?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:1});
+  function value(rows,key,mode){
+    let have=rows.filter(r=>Number.isFinite(parseFloat(r[key])));
+    if(!have.length) return null;
+    if(mode==='last'){
+      const last=Math.max(...have.map(growthPeriodOrder));
+      have=have.filter(r=>growthPeriodOrder(r)===last);
+    }
+    return have.reduce((a,r)=>a+parseFloat(r[key]),0);
+  }
+  function draw(id,pairs){
+    const canvas=document.getElementById(id); if(!canvas) return;
+    const wrap=canvas.parentElement;
+    let box=document.getElementById(id+'-sv');
+    if(!box){box=el('div','sv'); box.id=id+'-sv'; wrap.before(box);}
+    wrap.style.display='none';
+    if(charts[id]){charts[id].destroy(); delete charts[id];}
+    const st=state[id]||(state[id]={view:'bars',key:pairs[0][0],mode:'last'});
+    if(!pairs.some(p=>p[0]===st.key)) st.key=pairs[0][0];
+    const rows=filtered();
+    const govs=[...new Set([...ALL_GOVS,...rows.map(r=>r.gov||'غير محدد')])];
+    const data=govs.map(g=>{const own=rows.filter(r=>(r.gov||'غير محدد')===g); return {g,v:Object.fromEntries(pairs.map(([k])=>[k,value(own,k,st.mode)]))};});
+    box.replaceChildren();
+    const buttons=(items,current,set)=>{const bar=el('div','sv-bar'); items.forEach(([k,label])=>{const b=el('button','',label); b.type='button'; b.setAttribute('aria-pressed',k===current); b.onclick=()=>{set(k); draw(id,pairs);}; bar.append(b);}); box.append(bar);};
+    buttons([['bars','أعمدة مرتبة'],['heat','جدول حراري']],st.view,k=>st.view=k);
+    buttons([['last','آخر شهر متاح'],['sum','مجموع الأشهر']],st.mode,k=>st.mode=k);
+    if(st.view==='bars'){
+      buttons(pairs,st.key,k=>st.key=k);
+      const known=data.filter(d=>d.v[st.key]!==null).sort((a,b)=>b.v[st.key]-a.v[st.key]);
+      const max=Math.max(1,...known.map(d=>d.v[st.key]));
+      box.append(el('p','','الإجمالي: '+num(known.length?known.reduce((a,d)=>a+d.v[st.key],0):null)));
+      known.forEach(d=>{const row=el('div','sv-row'),track=el('div','sv-track'),fill=el('div','sv-fill'); fill.style.width=Math.max(0,d.v[st.key])/max*100+'%'; track.append(fill); row.append(el('span','',d.g),track,el('b','',num(d.v[st.key]))); box.append(row);});
+      const missing=data.filter(d=>d.v[st.key]===null).map(d=>d.g);
+      if(missing.length) box.append(el('p','','لا توجد بيانات: '+missing.join('، ')));
+    }else{
+      const table=el('table'),head=el('tr'); ['المحافظة',...pairs.map(p=>p[1])].forEach(t=>head.append(el('th','',t))); table.append(head);
+      const max=Object.fromEntries(pairs.map(([k])=>[k,Math.max(1,...data.map(d=>d.v[k]||0))]));
+      data.forEach(d=>{const tr=el('tr'); tr.append(el('th','',d.g)); pairs.forEach(([k])=>{const td=el('td','',num(d.v[k])); if(d.v[k]>0){const a=.12+.78*d.v[k]/max[k]; td.style.background='rgba(37,99,235,'+a+')'; if(a>.5)td.style.color='#fff';} tr.append(td);}); table.append(tr);});
+      const scroll=el('div','sv-scroll'); scroll.append(table); box.append(scroll);
+    }
+  }
+  function restore(id){const b=document.getElementById(id+'-sv'); if(b)b.remove(); const c=document.getElementById(id); if(c)c.parentElement.style.display='';}
+  window.barChart=function(id,field){
+    if(activeGov!=='all'&&filtered().length){restore(id); return oldBar(id,field);}
+    draw(id,CHART_INDICATORS[field]||[[field,COLUMN_MAP_INV[field]||field]]);
+  };
+  window.renderCampsIndicatorsChart=function(id,arr){
+    if(activeGov!=='all'&&arr.length){restore(id); return oldCamps(id,arr);}
+    draw(id,CAMPS);
+  };
+  if(typeof ALL_DATA!=='undefined'&&ALL_DATA.length&&typeof renderAll==='function') renderAll();
+})();
+</script>
 </body>
 </html>
