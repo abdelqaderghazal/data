@@ -852,6 +852,336 @@ html[data-theme="dark"] .st-tab.active{background:linear-gradient(90deg,#0b6687,
 .gv-empty{text-align:center;padding:36px 16px;color:var(--ink-soft);font-weight:600}
 @media(max-width:760px){.gv-hero{grid-template-columns:1fr;text-align:center}.gv-dim{grid-template-columns:100px minmax(0,1fr) 48px}.gv-kv{grid-template-columns:1fr}.gv-kv dt{margin-top:6px}}
 </style>
+
+<!-- Indicator type dark-mode styles: embedded for single-file deployment -->
+<style id="indicator-dark-mode-inline">
+/* ============================================================
+   DARK MODE — Indicator Type Badges
+   متوافق مع: flow / stock / rate / text
+   ============================================================ */
+
+/* يمكن تعديل هذه المتغيرات من مكان واحد */
+html[data-theme="dark"] {
+  --indicator-flow: #38bdf8;
+  --indicator-flow-bg: #082f49;
+  --indicator-flow-border: #0369a1;
+
+  --indicator-stock: #c4b5fd;
+  --indicator-stock-bg: #2e1065;
+  --indicator-stock-border: #7c3aed;
+
+  --indicator-rate: #fdba74;
+  --indicator-rate-bg: #431407;
+  --indicator-rate-border: #c2410c;
+
+  --indicator-text: #cbd5e1;
+  --indicator-text-bg: #1e293b;
+  --indicator-text-border: #64748b;
+
+  --indicator-focus: #67e8f9;
+  --indicator-shadow: rgba(0, 0, 0, .28);
+}
+
+/* ============================================================
+   الشارات داخل بطاقات المؤشرات
+   ============================================================ */
+
+html[data-theme="dark"] .indicator-type-badge {
+  color: var(--indicator-text);
+  background: var(--indicator-text-bg);
+  border-color: var(--indicator-text-border);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05),
+              0 2px 6px var(--indicator-shadow);
+}
+
+html[data-theme="dark"] .indicator-type-badge.flow {
+  color: var(--indicator-flow);
+  background: var(--indicator-flow-bg);
+  border-color: var(--indicator-flow-border);
+}
+
+html[data-theme="dark"] .indicator-type-badge.stock {
+  color: var(--indicator-stock);
+  background: var(--indicator-stock-bg);
+  border-color: var(--indicator-stock-border);
+}
+
+html[data-theme="dark"] .indicator-type-badge.rate {
+  color: var(--indicator-rate);
+  background: var(--indicator-rate-bg);
+  border-color: var(--indicator-rate-border);
+}
+
+html[data-theme="dark"] .indicator-type-badge.text {
+  color: var(--indicator-text);
+  background: var(--indicator-text-bg);
+  border-color: var(--indicator-text-border);
+}
+
+html[data-theme="dark"] .indicator-type-badge:hover,
+html[data-theme="dark"] .indicator-type-badge:focus-visible {
+  filter: brightness(1.2);
+  transform: translateY(-1px);
+  outline: 2px solid var(--indicator-focus);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   البطاقات حسب نوع المؤشر
+   ============================================================ */
+
+html[data-theme="dark"] .indicator-card-flow {
+  border-top: 3px solid var(--indicator-flow);
+  box-shadow: 0 8px 22px rgba(3, 105, 161, .14);
+}
+
+html[data-theme="dark"] .indicator-card-stock {
+  border-top: 3px solid var(--indicator-stock);
+  box-shadow: 0 8px 22px rgba(124, 58, 237, .14);
+}
+
+html[data-theme="dark"] .indicator-card-rate {
+  border-top: 3px solid var(--indicator-rate);
+  box-shadow: 0 8px 22px rgba(194, 65, 12, .14);
+}
+
+html[data-theme="dark"] .indicator-card-text {
+  border-top: 3px solid var(--indicator-text);
+  box-shadow: 0 8px 22px rgba(100, 116, 139, .14);
+}
+
+html[data-theme="dark"] .indicator-card-flow:hover,
+html[data-theme="dark"] .indicator-card-stock:hover,
+html[data-theme="dark"] .indicator-card-rate:hover,
+html[data-theme="dark"] .indicator-card-text:hover {
+  background: #1b4654;
+  transform: translateY(-2px);
+}
+
+/* ============================================================
+   طريقة التجميع والفترة المرجعية
+   ============================================================ */
+
+html[data-theme="dark"] .indicator-method {
+  color: #9fc2ca;
+  border-top-color: #285663;
+}
+
+html[data-theme="dark"] .indicator-method::before {
+  color: var(--brand-cyan, #20a9bd);
+}
+
+html[data-theme="dark"] .indicator-period,
+html[data-theme="dark"] .indicator-unit {
+  color: #9fc2ca;
+}
+
+html[data-theme="dark"] .indicator-value {
+  color: #f1fbfc;
+}
+
+/* ============================================================
+   دليل التصنيفات أعلى الصفحة
+   ============================================================ */
+
+html[data-theme="dark"] .indicator-type-legend {
+  background: linear-gradient(135deg, #102d39, #123944);
+  border-color: #285663;
+  box-shadow: 0 8px 24px rgba(0,0,0,.22);
+}
+
+html[data-theme="dark"] .legend-title {
+  color: #e4f4f7;
+}
+
+html[data-theme="dark"] .legend-type {
+  color: #d8edf0;
+  background: #153b48;
+  border-color: #285663;
+  box-shadow: 0 2px 8px rgba(0,0,0,.16);
+}
+
+html[data-theme="dark"] .legend-type small {
+  color: #9fc2ca;
+}
+
+html[data-theme="dark"] .legend-type.flow {
+  color: var(--indicator-flow);
+  border-color: var(--indicator-flow-border);
+  background: linear-gradient(135deg, #0b344b, #123f52);
+}
+
+html[data-theme="dark"] .legend-type.stock {
+  color: var(--indicator-stock);
+  border-color: var(--indicator-stock-border);
+  background: linear-gradient(135deg, #27104f, #38216b);
+}
+
+html[data-theme="dark"] .legend-type.rate {
+  color: var(--indicator-rate);
+  border-color: var(--indicator-rate-border);
+  background: linear-gradient(135deg, #3b170b, #552313);
+}
+
+html[data-theme="dark"] .legend-type.text {
+  color: var(--indicator-text);
+  border-color: var(--indicator-text-border);
+  background: linear-gradient(135deg, #1b2938, #263548);
+}
+
+html[data-theme="dark"] .legend-type:hover,
+html[data-theme="dark"] .legend-type:focus-visible {
+  filter: brightness(1.18);
+  outline: 2px solid var(--indicator-focus);
+  outline-offset: 2px;
+}
+
+html[data-theme="dark"] .legend-type.active {
+  box-shadow: 0 0 0 2px var(--indicator-focus),
+              0 0 18px rgba(103,232,249,.18);
+}
+
+html[data-theme="dark"] .legend-reset {
+  color: #a9dce4;
+}
+
+html[data-theme="dark"] .legend-reset:hover,
+html[data-theme="dark"] .legend-reset:focus-visible {
+  color: #67e8f9;
+}
+
+/* ============================================================
+   فلتر نوع المؤشر
+   ============================================================ */
+
+html[data-theme="dark"] .indicator-type-filter {
+  color: #b9dfe7;
+}
+
+html[data-theme="dark"] .indicator-type-filter select,
+html[data-theme="dark"] #indicatorTypeFilter {
+  color: #e4f4f7;
+  background: #0b2631;
+  border: 1px solid #306574;
+}
+
+html[data-theme="dark"] .indicator-type-filter select:focus,
+html[data-theme="dark"] #indicatorTypeFilter:focus {
+  outline: 2px solid var(--indicator-focus);
+  outline-offset: 2px;
+  border-color: #20a9bd;
+}
+
+/* ============================================================
+   ملخص توزيع الأنواع
+   ============================================================ */
+
+html[data-theme="dark"] .indicator-summary {
+  background: linear-gradient(135deg, #102d39, #153b48);
+  border-color: #285663;
+  color: #e4f4f7;
+}
+
+html[data-theme="dark"] .summary-item {
+  background: #173f4d;
+  border-color: #306574;
+}
+
+html[data-theme="dark"] .summary-item.flow {
+  color: var(--indicator-flow);
+}
+
+html[data-theme="dark"] .summary-item.stock {
+  color: var(--indicator-stock);
+}
+
+html[data-theme="dark"] .summary-item.rate {
+  color: var(--indicator-rate);
+}
+
+html[data-theme="dark"] .summary-item.text {
+  color: var(--indicator-text);
+}
+
+/* ============================================================
+   شارات النوع داخل عناوين الأقسام
+   ============================================================ */
+
+html[data-theme="dark"] .mini-type.flow {
+  color: var(--indicator-flow);
+  background: var(--indicator-flow-bg);
+  border: 1px solid var(--indicator-flow-border);
+}
+
+html[data-theme="dark"] .mini-type.stock {
+  color: var(--indicator-stock);
+  background: var(--indicator-stock-bg);
+  border: 1px solid var(--indicator-stock-border);
+}
+
+html[data-theme="dark"] .mini-type.rate {
+  color: var(--indicator-rate);
+  background: var(--indicator-rate-bg);
+  border: 1px solid var(--indicator-rate-border);
+}
+
+/* ============================================================
+   حالات الإخفاء والتركيز
+   ============================================================ */
+
+html[data-theme="dark"] [data-indicator-field][hidden] {
+  display: none !important;
+}
+
+html[data-theme="dark"] .indicator-type-badge,
+html[data-theme="dark"] .legend-type,
+html[data-theme="dark"] .indicator-card-flow,
+html[data-theme="dark"] .indicator-card-stock,
+html[data-theme="dark"] .indicator-card-rate,
+html[data-theme="dark"] .indicator-card-text {
+  transition: background .18s ease,
+              border-color .18s ease,
+              box-shadow .18s ease,
+              transform .18s ease,
+              filter .18s ease;
+}
+
+/* ============================================================
+   الشاشات الصغيرة
+   ============================================================ */
+
+@media (max-width: 640px) {
+  html[data-theme="dark"] .indicator-type-legend {
+    align-items: stretch;
+  }
+
+  html[data-theme="dark"] .legend-title {
+    width: 100%;
+    margin-bottom: 2px;
+  }
+
+  html[data-theme="dark"] .legend-type {
+    flex: 1 1 calc(50% - 8px);
+    justify-content: center;
+  }
+}
+
+/* ============================================================
+   احترام تفضيل تقليل الحركة
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="dark"] .indicator-type-badge,
+  html[data-theme="dark"] .legend-type,
+  html[data-theme="dark"] .indicator-card-flow,
+  html[data-theme="dark"] .indicator-card-stock,
+  html[data-theme="dark"] .indicator-card-rate,
+  html[data-theme="dark"] .indicator-card-text {
+    transition: none;
+  }
+}
+
+</style>
 </head>
 <body class="locked">
 
@@ -1807,6 +2137,227 @@ const COLUMN_MAP = {
 // Build inverse mapping
 Object.keys(COLUMN_MAP).forEach(k => { COLUMN_MAP_INV[COLUMN_MAP[k]] = k; });
 
+
+// ============================================================
+// INDICATOR META — قاموس دلالات المؤشرات وقواعد التجميع
+// ============================================================
+// الأنواع:
+//   flow  = تدفق خلال الفترة، يُجمع عند التجميع الشهري/الفتراتي
+//   stock = رصيد أو وضع قائم، تؤخذ آخر قيمة زمنية متاحة
+//   rate  = نسبة/معدل، يُحسب متوسطاً مرجحاً إن توفر حقل وزن
+//   text  = نص نوعي، لا يدخل في التجميع العددي
+//
+// aggregation:
+//   sum | latest | average | weighted_average | text
+//
+// direction:
+//   higher_is_better | lower_is_better | context
+// ============================================================
+const INDICATOR_META = {
+  // السكان والديموغرافيا — أرصدة
+  population: { label:'عدد السكان', unit:'نسمة', type:'stock', aggregation:'latest', direction:'context' },
+  males: { label:'الذكور', unit:'نسمة', type:'stock', aggregation:'latest', direction:'context' },
+  females: { label:'الإناث', unit:'نسمة', type:'stock', aggregation:'latest', direction:'context' },
+  pop_under15: { label:'السكان دون 15 سنة', unit:'نسمة', type:'stock', aggregation:'latest', direction:'context' },
+  pop_15_60: { label:'السكان 15-60 سنة', unit:'نسمة', type:'stock', aggregation:'latest', direction:'context' },
+  pop_over60: { label:'السكان 60+ سنة', unit:'نسمة', type:'stock', aggregation:'latest', direction:'context' },
+
+  // سوق العمل — أرصدة/نسب بحسب الحقل
+  labor_force: { label:'حجم قوة العمل', unit:'مليون/عامل', type:'stock', aggregation:'latest', direction:'context' },
+  employed: { label:'المشتغلون', unit:'عامل', type:'stock', aggregation:'latest', direction:'higher_is_better' },
+  unemployed: { label:'المتعطلون', unit:'عامل', type:'stock', aggregation:'latest', direction:'lower_is_better' },
+  unemployment_rate: { label:'معدل البطالة العام', unit:'%', type:'rate', aggregation:'weighted_average', weightField:'labor_force', direction:'lower_is_better' },
+  male_unemployment: { label:'معدل بطالة الذكور', unit:'%', type:'rate', aggregation:'weighted_average', weightField:'labor_force', direction:'lower_is_better' },
+  female_unemployment: { label:'معدل بطالة الإناث', unit:'%', type:'rate', aggregation:'weighted_average', weightField:'labor_force', direction:'lower_is_better' },
+  youth_unemployment: { label:'معدل بطالة الشباب', unit:'%', type:'rate', aggregation:'weighted_average', weightField:'labor_force', direction:'lower_is_better' },
+  male_participation: { label:'مشاركة الذكور اقتصادياً', unit:'%', type:'rate', aggregation:'weighted_average', weightField:'labor_force', direction:'higher_is_better' },
+  female_participation: { label:'مشاركة الإناث اقتصادياً', unit:'%', type:'rate', aggregation:'weighted_average', weightField:'labor_force', direction:'higher_is_better' },
+  unorganized_workers: { label:'العمال في القطاع غير المنظم', unit:'%', type:'rate', aggregation:'weighted_average', weightField:'labor_force', direction:'lower_is_better' },
+
+  // نسب اجتماعية وفقر
+  child_marriage_rate: { label:'معدل زواج القاصرات', unit:'%', type:'rate', aggregation:'weighted_average', weightField:'population', direction:'lower_is_better' },
+  child_labor_rate: { label:'معدل عمل الأطفال', unit:'%', type:'rate', aggregation:'weighted_average', weightField:'population', direction:'lower_is_better' },
+  basic_edu_completion: { label:'إكمال التعليم الأساسي', unit:'%', type:'rate', aggregation:'weighted_average', weightField:'population', direction:'higher_is_better' },
+  female_breadwinners: { label:'نسبة النساء المعيلات', unit:'%', type:'rate', aggregation:'weighted_average', weightField:'females', direction:'context' },
+  food_secure_pct: { label:'الأسر الآمنة غذائياً', unit:'%', type:'rate', aggregation:'weighted_average', weightField:'population', direction:'higher_is_better' },
+  food_vulnerable_pct: { label:'الأسر ذات الهشاشة الغذائية', unit:'%', type:'rate', aggregation:'weighted_average', weightField:'population', direction:'lower_is_better' },
+  food_insecure_pct: { label:'الأسر المعدومة غذائياً', unit:'%', type:'rate', aggregation:'weighted_average', weightField:'population', direction:'lower_is_better' },
+
+  // مؤشرات المنشآت والمراكز — أرصدة
+  elderly_homes: { label:'دور رعاية المسنين', unit:'دار', type:'stock', aggregation:'latest', direction:'context' },
+  disability_centers: { label:'مراكز رعاية ذوي الإعاقة', unit:'مركز', type:'stock', aggregation:'latest', direction:'context' },
+  orphan_homes: { label:'دور رعاية الأيتام', unit:'دار', type:'stock', aggregation:'latest', direction:'context' },
+  beggar_centers_total: { label:'مراكز رعاية المتسولين', unit:'مركز', type:'stock', aggregation:'latest', direction:'context' },
+  beggar_centers_active: { label:'مراكز المتسولين العاملة', unit:'مركز', type:'stock', aggregation:'latest', direction:'higher_is_better' },
+  juvenile_inst: { label:'معاهد الأحداث', unit:'معهد', type:'stock', aggregation:'latest', direction:'context' },
+  juvenile_inst_active: { label:'معاهد الأحداث العاملة', unit:'معهد', type:'stock', aggregation:'latest', direction:'higher_is_better' },
+  vocational_centers: { label:'مراكز التأهيل المهني', unit:'مركز', type:'stock', aggregation:'latest', direction:'context' },
+  vocational_active: { label:'مراكز التأهيل العاملة', unit:'مركز', type:'stock', aggregation:'latest', direction:'higher_is_better' },
+  rural_dev_total: { label:'مراكز التنمية الريفية', unit:'مركز', type:'stock', aggregation:'latest', direction:'context' },
+  rural_dev_active: { label:'مراكز التنمية الريفية العاملة', unit:'مركز', type:'stock', aggregation:'latest', direction:'higher_is_better' },
+  rural_ind_total: { label:'وحدات الصناعات الريفية', unit:'وحدة', type:'stock', aggregation:'latest', direction:'context' },
+  rural_ind_active: { label:'وحدات الصناعات الريفية العاملة', unit:'وحدة', type:'stock', aggregation:'latest', direction:'higher_is_better' },
+
+  // المستفيدون — تدفقات شهرية ما لم تكن البيانات في المصدر تراكمية
+  disability_benef: { label:'مستفيدو معاهد الإعاقة', unit:'مستفيد', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  mobility_aids: { label:'المعينات الحركية', unit:'مستفيد', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  disability_cash: { label:'المعونة النقدية للإعاقة', unit:'مستفيد', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  elderly_benef: { label:'مستفيدو دور المسنين', unit:'مستفيد', type:'stock', aggregation:'latest', direction:'higher_is_better' },
+  orphan_total_benef: { label:'مستفيدو دور الأيتام', unit:'مستفيد', type:'stock', aggregation:'latest', direction:'higher_is_better' },
+  sponsor_internal: { label:'الكفالة الداخلية', unit:'مستفيد', type:'stock', aggregation:'latest', direction:'higher_is_better' },
+  sponsor_external: { label:'الكفالة الخارجية', unit:'مستفيد', type:'stock', aggregation:'latest', direction:'higher_is_better' },
+  beggar_inmates: { label:'نزلاء مراكز التسول', unit:'نزيل', type:'stock', aggregation:'latest', direction:'context' },
+  juvenile_inmates: { label:'نزلاء معاهد الأحداث', unit:'نزيل', type:'stock', aggregation:'latest', direction:'context' },
+  dar_lahn_benef: { label:'مستفيدو دار لحن الحياة', unit:'مستفيد', type:'stock', aggregation:'latest', direction:'higher_is_better' },
+  vocational_benef: { label:'مستفيدو التأهيل المهني', unit:'مستفيد', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  vocational_benef_rural: { label:'مستفيدو التأهيل الريفي', unit:'مستفيد', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  rural_dev_benef: { label:'مستفيدو التنمية الريفية', unit:'مستفيد', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  rural_ind_benef: { label:'مستفيدو الصناعات الريفية', unit:'مستفيد', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+
+  // العمل والتفتيش — تدفقات
+  insp_total: { label:'إجمالي الزيارات التفتيشية', unit:'زيارة', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  insp_industrial: { label:'الزيارات الصناعية', unit:'زيارة', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  insp_agricultural: { label:'الزيارات الزراعية', unit:'زيارة', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  violations: { label:'المخالفات', unit:'مخالفة', type:'flow', aggregation:'sum', direction:'lower_is_better' },
+  new_workers_insp: { label:'عمال جدد عبر التفتيش', unit:'عامل', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  work_permits_new: { label:'تراخيص عمل جديدة', unit:'ترخيص', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  work_permits_renew: { label:'تجديد تراخيص العمل', unit:'ترخيص', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  domestic_permits_new: { label:'تراخيص العاملات المنزليات الجديدة', unit:'ترخيص', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  domestic_permits_issued: { label:'تراخيص العاملات المنزليات', unit:'ترخيص', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  domestic_permits_renew: { label:'تجديد تراخيص العاملات المنزليات', unit:'ترخيص', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  legal_docs_new: { label:'الصكوك القانونية الجديدة', unit:'صك', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  legal_docs_review: { label:'الصكوك قيد المراجعة', unit:'صك', type:'stock', aggregation:'latest', direction:'lower_is_better' },
+  safety_workshops: { label:'ندوات ودورات السلامة المهنية', unit:'نشاط', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+
+  // التأمينات — إجمالي المسجلين رصيد، والجدد تدفق
+  insurance_public: { label:'المؤمن عليهم في القطاع العام', unit:'مسجل', type:'stock', aggregation:'latest', direction:'higher_is_better' },
+  insurance_private: { label:'المؤمن عليهم في القطاع الخاص', unit:'مسجل', type:'stock', aggregation:'latest', direction:'higher_is_better' },
+  insurance_total: { label:'إجمالي المؤمن عليهم', unit:'مسجل', type:'stock', aggregation:'latest', direction:'higher_is_better' },
+  new_workers_insp: { label:'المسجلون الجدد بالتأمينات', unit:'عامل', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  pensioners: { label:'المتقاعدون المستفيدون', unit:'مستفيد', type:'stock', aggregation:'latest', direction:'context' },
+  work_injury_comp: { label:'تعويضات إصابات العمل', unit:'مستفيد', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  injury_beneficiaries: { label:'مستفيدو إصابات العمل', unit:'مستفيد', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  insurance_establishments: { label:'المنشآت المشمولة بالتأمينات', unit:'منشأة', type:'stock', aggregation:'latest', direction:'higher_is_better' },
+  service_merge_decisions: { label:'قرارات ضم الخدمة', unit:'قرار', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+
+  // الإغاثة — تدفقات
+  food_baskets: { label:'السلال الغذائية', unit:'سلة', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  in_kind_aid: { label:'المساعدات العينية', unit:'مساعدة', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  cash_assistance: { label:'الإعانات المالية', unit:'إعانة', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  unhcr_centers: { label:'المراكز المجتمعية', unit:'مركز', type:'stock', aggregation:'latest', direction:'context' },
+  unfpa_safe_spaces: { label:'المساحات الآمنة للنساء', unit:'مساحة', type:'stock', aggregation:'latest', direction:'context' },
+
+  // المخيمات — أرصدة، والعودة/الإفراغ تدفقات
+  camps_count: { label:'عدد المخيمات', unit:'مخيم', type:'stock', aggregation:'latest', direction:'context' },
+  camp_families: { label:'الأسر المقيمة في المخيمات', unit:'أسرة', type:'stock', aggregation:'latest', direction:'context' },
+  current_persons: { label:'الأفراد الحاليون في المخيمات', unit:'فرد', type:'stock', aggregation:'latest', direction:'context' },
+  returnees: { label:'العائدون', unit:'عائد', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  return_convoys: { label:'قوافل العودة', unit:'قافلة', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  returned_by_convoys: { label:'العائدون بالقوافل', unit:'عائد', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  evacuated_camps: { label:'المخيمات المفرغة', unit:'مخيم', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+
+  // المنصة الرقمية — التسجيلات والفرص تدفقات، والمنشآت رصيد
+  platform_registered: { label:'المسجلون على منصة سوق العمل', unit:'مسجل', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  platform_establishments: { label:'المنشآت المسجلة على المنصة', unit:'منشأة', type:'stock', aggregation:'latest', direction:'higher_is_better' },
+  platform_jobs: { label:'فرص العمل على المنصة', unit:'فرصة', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  platform_training: { label:'فرص التدريب على المنصة', unit:'فرصة', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+
+  // المجتمع المدني
+  ngo_total: { label:'إجمالي المنظمات غير الحكومية', unit:'منظمة', type:'stock', aggregation:'latest', direction:'context' },
+  ngo_active: { label:'المنظمات المسحوب ترخيصها', unit:'منظمة', type:'flow', aggregation:'sum', direction:'lower_is_better' },
+  ngo_new_pct: { label:'المنظمات غير الحكومية المشهرة', unit:'منظمة', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  ngo_new_pct_2025: { label:'المنظمات المشهرة في 2025', unit:'منظمة', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+
+  // مؤشرات إضافية
+  investment_spending_pct: { label:'نسبة الإنفاق الاستثماري', unit:'%', type:'rate', aggregation:'weighted_average', weightField:'population', direction:'higher_is_better' },
+  social_protection_agreements: { label:'اتفاقيات الحماية الاجتماعية', unit:'اتفاقية', type:'flow', aggregation:'sum', direction:'higher_is_better' },
+  achievements: { label:'أهم الإنجازات', unit:'نص', type:'text', aggregation:'text', direction:'context' },
+  recommendations: { label:'أهم التوصيات', unit:'نص', type:'text', aggregation:'text', direction:'context' },
+  needs: { label:'الاحتياجات الرئيسية', unit:'نص', type:'text', aggregation:'text', direction:'context' },
+  monthly_report: { label:'التقرير الشهري', unit:'نص', type:'text', aggregation:'text', direction:'context' }
+};
+
+const INDICATOR_DEFAULT_META = {
+  label: '', unit: 'وحدة', type: 'flow', aggregation: 'sum', direction: 'context'
+};
+
+function getIndicatorMeta(field){
+  return { ...INDICATOR_DEFAULT_META, ...(INDICATOR_META[field] || {}), key: field };
+}
+
+function indicatorNumber(value){
+  if(value === null || value === undefined || value === '') return null;
+  const n = typeof value === 'number' ? value : Number(String(value).replace(/[,٬%\s]/g,'').replace(/٫/g,'.'));
+  return Number.isFinite(n) ? n : null;
+}
+
+function periodRank(row){
+  const year = Number(row?.year) || 0;
+  const month = MONTHS_LIST.indexOf(normalizeMonth(row?.month));
+  return year * 12 + (month < 0 ? 0 : month);
+}
+
+function latestRows(rows){
+  const valid = (rows || []).filter(r => r && periodRank(r) >= 0);
+  if(!valid.length) return [];
+  const latest = Math.max(...valid.map(periodRank));
+  return valid.filter(r => periodRank(r) === latest);
+}
+
+function aggregateIndicator(field, rows, options = {}){
+  const meta = getIndicatorMeta(field);
+  const source = Array.isArray(rows) ? rows : [];
+  if(meta.type === 'text' || meta.aggregation === 'text'){
+    return source.map(r => r?.[field]).filter(v => v !== null && v !== undefined && String(v).trim()).join(' — ');
+  }
+
+  const usable = source.map(r => ({ row:r, value:indicatorNumber(r?.[field]) }))
+    .filter(x => x.value !== null);
+  if(!usable.length) return null;
+
+  if(meta.aggregation === 'latest' || meta.type === 'stock'){
+    const latest = latestRows(usable.map(x => x.row));
+    const latestValues = latest.map(r => indicatorNumber(r[field])).filter(v => v !== null);
+    return latestValues.length ? latestValues.reduce((a,b) => a + b, 0) : null;
+  }
+
+  if(meta.aggregation === 'weighted_average' || meta.type === 'rate'){
+    const weightField = options.weightField || meta.weightField;
+    let weightedTotal = 0, weightTotal = 0;
+    usable.forEach(({row,value}) => {
+      const weight = weightField ? indicatorNumber(row?.[weightField]) : null;
+      if(weight !== null && weight > 0){ weightedTotal += value * weight; weightTotal += weight; }
+    });
+    if(weightTotal > 0) return weightedTotal / weightTotal;
+    return usable.reduce((a,x) => a + x.value, 0) / usable.length;
+  }
+
+  // flow / sum: كل سجل يمثل قيمة خلال الفترة المحددة.
+  return usable.reduce((a,x) => a + x.value, 0);
+}
+
+function aggregateRowSet(rows, fields){
+  const result = {};
+  (fields || Object.keys(INDICATOR_META)).forEach(field => {
+    result[field] = aggregateIndicator(field, rows);
+  });
+  return result;
+}
+
+function indicatorDisplayValue(field, rows, decimals = 1){
+  const value = aggregateIndicator(field, rows);
+  if(value === null || value === undefined || !Number.isFinite(Number(value))) return '—';
+  const meta = getIndicatorMeta(field);
+  const digits = meta.type === 'rate' ? decimals : 0;
+  return Number(value).toLocaleString('ar-SY', { minimumFractionDigits:digits, maximumFractionDigits:digits }) + (meta.unit === '%' ? '%' : '');
+}
+
+// واجهة تشخيصية اختيارية للمطورين/قاموس المؤشرات.
+function getIndicatorDictionary(){
+  return Object.entries(INDICATOR_META).map(([key,meta]) => ({ key, ...getIndicatorMeta(key) }));
+}
+
+
 // =====================
 // STATE
 // =====================
@@ -1876,14 +2427,11 @@ function filtered(){
 }
 
 function sum(field, arr, fallback){
-  return arr.reduce((a, r) => {
-    let val = r[field];
-    if ((val === undefined || val === null || val === '') && fallback !== undefined) {
-      val = r[fallback];
-    }
-    const num = parseFloat(val);
-    return a + (isNaN(num) ? 0 : num);
-  }, 0);
+  const rows = Array.isArray(arr) ? arr : [];
+  const direct = aggregateIndicator(field, rows);
+  if(direct !== null && direct !== undefined) return direct;
+  if(fallback) return aggregateIndicator(fallback, rows) ?? 0;
+  return 0;
 }
 
 const fmt = n => n.toLocaleString('en-US');
@@ -2346,12 +2894,12 @@ function barChart(canvasId, dataField){
   // This is intentionally the same multi-series presentation used by camps.
   const indicatorPairs = CHART_INDICATORS[dataField] || [[dataField, COLUMN_MAP_INV[dataField] || dataField]];
   const grouped = {};
-  arr.forEach(d => {
-    const gov = d.gov || 'غير محدد';
-    if(!grouped[gov]) grouped[gov] = {gov};
+  [...new Set(arr.map(d => d.gov || 'غير محدد'))].forEach(gov => {
+    const govRows = arr.filter(d => (d.gov || 'غير محدد') === gov);
+    grouped[gov] = { gov };
     indicatorPairs.forEach(([key]) => {
-      const value = parseFloat(d[key]);
-      if(!isNaN(value)) grouped[gov][key] = (grouped[gov][key] || 0) + value;
+      const value = aggregateIndicator(key, govRows);
+      if(value !== null && value !== undefined) grouped[gov][key] = value;
     });
   });
 
@@ -2427,12 +2975,12 @@ function renderCampsIndicatorsChart(canvasId, arr){
   }
 
   const grouped = {};
-  arr.forEach(row => {
-    const gov = row.gov || 'غير محدد';
-    if(!grouped[gov]) grouped[gov] = {gov};
+  [...new Set(arr.map(row => row.gov || 'غير محدد'))].forEach(gov => {
+    const govRows = arr.filter(row => (row.gov || 'غير محدد') === gov);
+    grouped[gov] = { gov };
     indicators.forEach(({key}) => {
-      const value = parseFloat(row[key]);
-      if(!isNaN(value)) grouped[gov][key] = (grouped[gov][key] || 0) + value;
+      const value = aggregateIndicator(key, govRows);
+      if(value !== null && value !== undefined) grouped[gov][key] = value;
     });
   });
   ALL_GOVS.forEach(gov => { if(!grouped[gov]) grouped[gov] = {gov}; });
@@ -2477,18 +3025,12 @@ function renderCampsIndicatorsChart(canvasId, arr){
 function renderSingleGovChart(canvasId, arr, categoryField){
   // Aggregate ALL rows for this governorate (multiple months)
   const agg = {};
-  let govName = '';
-  arr.forEach(row => {
-    govName = row.gov || govName;
-    Object.keys(row).forEach(key => {
-      if (key === 'gov' || key === 'month') return;
-      const val = row[key];
-      if (typeof val === 'number') {
-        agg[key] = (agg[key] || 0) + val;
-      } else if (typeof val === 'string' && val.trim()) {
-        if (!agg[key]) agg[key] = val;
-      }
-    });
+  const govName = arr[0]?.gov || '';
+  const fields = [...new Set(arr.flatMap(row => Object.keys(row || {})))]
+    .filter(key => !['gov','month','year'].includes(key));
+  fields.forEach(key => {
+    const value = aggregateIndicator(key, arr);
+    if(value !== null && value !== undefined && value !== '') agg[key] = value;
   });
 
   // Define indicators for each category
@@ -2886,38 +3428,28 @@ function exportGrowthReportWord(){
 // STATIC INDICATORS (month-independent)
 // =====================
 function getStaticValues(field){
-  const govValues = {};
-  ALL_DATA.forEach(d => {
-    if(activeGov !== 'all' && d.gov !== activeGov) return;
-    const val = d[field];
-    if(val !== null && val !== undefined && val !== ''){
-      const n = (typeof val === 'number') ? val : parseFloat(val);
-      if(!isNaN(n)){
-        if(!(d.gov in govValues) || n > govValues[d.gov]){
-          govValues[d.gov] = n;
-        }
-      }
-    }
+  const scope = filtered();
+  if(!scope.length) return [];
+  const byGov = {};
+  const govs = activeGov === 'all' ? [...new Set(scope.map(r => r.gov).filter(Boolean))] : [activeGov];
+  govs.forEach(gov => {
+    const rows = scope.filter(r => r.gov === gov);
+    const value = aggregateIndicator(field, rows);
+    if(value !== null && value !== undefined) byGov[gov] = value;
   });
-  return Object.values(govValues);
+  return Object.values(byGov);
 }
 
 function sumStatic(field){
   const vals = getStaticValues(field);
-  if(vals.length === 0){
-    console.warn('sumStatic: no values for field', field, 'gov:', activeGov);
-    return 0;
-  }
-  return vals.reduce((a, v) => a + v, 0);
+  if(!vals.length) return 0;
+  return vals.reduce((a, v) => a + Number(v || 0), 0);
 }
 
 function avgStatic(field){
   const vals = getStaticValues(field);
-  if(vals.length === 0){
-    console.warn('avgStatic: no values for field', field, 'gov:', activeGov);
-    return 0;
-  }
-  return (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+  if(!vals.length) return '0.0';
+  return (vals.reduce((a, b) => a + Number(b || 0), 0) / vals.length).toFixed(1);
 }
 
 function renderCategory(cat){
@@ -6568,8 +7100,8 @@ function renderStrategicCompass(){
   const actuals = {};
   Object.keys(targets).forEach(k => {
     const field = targets[k].field;
-    const total = data.reduce((acc, row) => acc + (parseFloat(row[field]) || 0), 0);
-    actuals[k] = total;
+    const total = aggregateIndicator(field, data);
+    actuals[k] = total ?? 0;
   });
 
   // Calculate statuses
@@ -6615,7 +7147,7 @@ function renderStrategicCompass(){
     let qPcts = [];
     Object.keys(targets).forEach(k => {
       const field = targets[k].field;
-      const total = qData.reduce((acc, row) => acc + (parseFloat(row[field]) || 0), 0);
+      const total = aggregateIndicator(field, qData) ?? 0;
       if(total > 0){
         const pct = Math.round((total / targets[k].target) * 100);
         qPcts.push(Math.min(pct, 100));
@@ -7088,16 +7620,11 @@ function aggregateGov(gov){
   const rows = getGovData(gov);
   if(rows.length === 0) return null;
   const agg = { gov: gov };
-  rows.forEach(row => {
-    Object.keys(row).forEach(k => {
-      if(k === 'gov' || k === 'month') return;
-      const v = row[k];
-      if(typeof v === 'number'){
-        agg[k] = (agg[k] || 0) + v;
-      } else if(typeof v === 'string' && v.trim() && !agg[k]){
-        agg[k] = v;
-      }
-    });
+  const fields = [...new Set(rows.flatMap(row => Object.keys(row || {})))]
+    .filter(k => !['gov','month','year'].includes(k));
+  fields.forEach(k => {
+    const value = aggregateIndicator(k, rows);
+    if(value !== null && value !== undefined && value !== '') agg[k] = value;
   });
   return agg;
 }
@@ -7307,14 +7834,14 @@ function generateGovInsights(gov, scores){
 function renderMiniKpis(gov){
   const rows = getGovData(gov);
   // Sum absolute values across all months
-  const pop = rows.reduce((a,d) => a + (parseFloat(d.population) || 0), 0);
-  const employed = rows.reduce((a,d) => a + (parseFloat(d.employed) || 0), 0);
-  // Average percentage values (don't sum rates!)
-  const unempRates = rows.map(d => parseFloat(d.unemployment_rate)).filter(v => !isNaN(v));
-  const avgUnemp = unempRates.length ? (unempRates.reduce((a,b) => a+b, 0) / unempRates.length).toFixed(1) : 0;
-  const insurance = rows.reduce((a,d) => a + (parseFloat(d.insurance_total) || 0), 0);
-  const aid = rows.reduce((a,d) => a + (parseFloat(d.food_baskets) || 0) + (parseFloat(d.cash_assistance) || 0) + (parseFloat(d.in_kind_aid) || 0), 0);
-  const digital = rows.reduce((a,d) => a + (parseFloat(d.platform_registered) || 0), 0);
+  const pop = aggregateIndicator('population', rows) ?? 0;
+  const employed = aggregateIndicator('employed', rows) ?? 0;
+  const avgUnemp = (aggregateIndicator('unemployment_rate', rows) ?? 0).toFixed(1);
+  const insurance = aggregateIndicator('insurance_total', rows) ?? 0;
+  const aid = (aggregateIndicator('food_baskets', rows) ?? 0)
+    + (aggregateIndicator('cash_assistance', rows) ?? 0)
+    + (aggregateIndicator('in_kind_aid', rows) ?? 0);
+  const digital = aggregateIndicator('platform_registered', rows) ?? 0;
 
   document.getElementById('miniPop').textContent = fmt(pop);
   document.getElementById('miniEmployed').textContent = fmt(employed);
